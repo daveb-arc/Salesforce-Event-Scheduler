@@ -5,8 +5,9 @@ Steps in sfdx / cci for deploying
 2) sf project retrieve start -o prod.wcfb -x manifest/package.xml
 
 ** Checks to make sure code and prod are in sync
+3) DryRun: cci task run deploy --org prod.wcfb --check_only True
 
-3) cci task run deploy --org prod.wcfb
+4) Deploy: cci task run deploy --org prod.wcfb
 
 
 helper stuff
