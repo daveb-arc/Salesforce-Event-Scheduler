@@ -383,11 +383,12 @@ private class C501_AppointmentSchedulerControllerTest {
     static void testScheduleRequiresDay1() {
         Test.startTest();
         C501_AppointmentSchedulerController ctrl = makeFoundController();
+        ctrl.day1AppointmentId = null;
         ctrl.schedule();
         Test.stopTest();
 
         System.assertEquals(3, ctrl.step);
-        System.assertEquals(true, ApexPages.hasMessages());
+        System.assertEquals('Day 1 date and time are required.', ApexPages.getMessages()[0].getSummary());
     }
 
     @isTest
@@ -1329,6 +1330,15 @@ private class C501_AppointmentSchedulerControllerTest {
     // Exercise the no-slot branch when staff open the scheduling page.
     @isTest
     static void testStaffInitialLoadWithoutEnabledTodaySlot() {
+        List<C501_Appointment__c> todaySlots = [
+            SELECT Id, Enable__c FROM C501_Appointment__c
+            WHERE Date__c = :Date.today() AND Enable__c = true
+        ];
+        for (C501_Appointment__c slot : todaySlots) {
+            slot.Enable__c = false;
+        }
+        if (!todaySlots.isEmpty()) update todaySlots;
+
         Contact con = getTestContact();
         Test.setCurrentPage(Page.C501_Appointment_Schedule);
         ApexPages.currentPage().getParameters().put('id', String.valueOf(con.Id));
